@@ -1,0 +1,967 @@
+index.html
+<!DOCTYPE html>
+<html lang="tr" data-theme="beyaz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Çizgi Raf — Koleksiyon Takibi</title>
+
+  <!-- PWA & Mobil Uygulama Meta Etiketleri -->
+  <meta id="themeColorMeta" name="theme-color" content="#ffffff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Çizgi Raf" />
+
+  <!-- Gömülü SVG Uygulama İkonu (iOS & Android & Tarayıcı) -->
+  <link id="faviconLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23000000'/%3E%3Cpath d='M132 136a28 28 0 0 1 28-28h192a28 28 0 0 1 28 28v240a28 28 0 0 1-28 28H160a28 28 0 0 1-28-28V136z' fill='%23111827' stroke='%23818cf8' stroke-width='20'/%3E%3Cpath d='M188 184h136M188 244h104M188 304h72' stroke='%23ffffff' stroke-width='24' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23000000'/%3E%3Cpath d='M132 136a28 28 0 0 1 28-28h192a28 28 0 0 1 28 28v240a28 28 0 0 1-28 28H160a28 28 0 0 1-28-28V136z' fill='%23111827' stroke='%23818cf8' stroke-width='20'/%3E%3Cpath d='M188 184h136M188 244h104M188 304h72' stroke='%23ffffff' stroke-width='24' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link id="manifestLink" rel="manifest" href="" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Tema Değişkenleri: Sadece Beyaz (Açık) & Siyah (Saf OLED #000000) */
+    :root,
+    html[data-theme="beyaz"] {
+      --bg-app: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-surface-hover: #f1f5f9;
+      --bg-input: #f8fafc;
+      --bg-header: rgba(255, 255, 255, 0.88);
+      --border-color: #e2e8f0;
+      --border-hover: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: rgba(79, 70, 229, 0.1);
+      --card-shadow: 0 12px 28px -10px rgba(15, 23, 42, 0.12);
+      --overlay-bg: rgba(15, 23, 42, 0.55);
+      --badge-muted-bg: #f1f5f9;
+      --badge-muted-text: #334155;
+      --badge-muted-border: #e2e8f0;
+    }
+
+    html[data-theme="siyah"] {
+      --bg-app: #000000;
+      --bg-surface: #0a0a0a;
+      --bg-surface-hover: #141414;
+      --bg-input: #000000;
+      --bg-header: rgba(0, 0, 0, 0.88);
+      --border-color: #1f1f1f;
+      --border-hover: #333333;
+      --text-primary: #fafafa;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent: #818cf8;
+      --accent-hover: #6366f1;
+      --accent-soft: rgba(129, 140, 248, 0.15);
+      --card-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.95);
+      --overlay-bg: rgba(0, 0, 0, 0.86);
+      --badge-muted-bg: #18181b;
+      --badge-muted-text: #d4d4d8;
+      --badge-muted-border: #27272a;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .app-header {
+      background-color: var(--bg-header);
+      border-bottom: 1px solid var(--border-color);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding-top: env(safe-area-inset-top);
+    }
+
+    .surface-static {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .surface-card.interactive:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-hover);
+      background-color: var(--bg-surface-hover);
+      box-shadow: var(--card-shadow);
+    }
+
+    .input-field {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.2s ease;
+    }
+
+    .input-field::placeholder { color: var(--text-muted); }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .theme-toggle {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+    }
+
+    .theme-btn {
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+    }
+
+    .theme-btn.active {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border-color: var(--border-hover);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #ffffff;
+      transition: background-color 0.18s ease, transform 0.12s ease;
+    }
+    .btn-primary:hover { background-color: var(--accent-hover); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-secondary {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+    .btn-secondary:hover {
+      background-color: var(--bg-surface-hover);
+      border-color: var(--border-hover);
+    }
+
+    .modal-overlay {
+      background-color: var(--overlay-bg);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .cover-wrap {
+      aspect-ratio: 2 / 3;
+      background-color: var(--bg-input);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .cover-img { transition: transform 0.35s ease; }
+    .surface-card.interactive:hover .cover-img { transform: scale(1.04); }
+
+    .badge-muted {
+      background-color: var(--badge-muted-bg);
+      color: var(--badge-muted-text);
+      border: 1px solid var(--badge-muted-border);
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- Üst Başlık (Sticky Header) -->
+  <header class="app-header sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Marka & Logo -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              <path d="M8 7h8"></path>
+              <path d="M8 11h6"></path>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-none truncate">Çizgi Raf</h1>
+            <p class="text-xs mt-1 truncate" style="color: var(--text-secondary);">Türkçe Çizgi Roman &amp; Manga Arşivi</p>
+          </div>
+        </div>
+
+        <!-- Sağ Aksiyonlar: Beyaz/Siyah Tema + Yedek + Yeni Ekle -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="theme-toggle inline-flex items-center p-1 rounded-xl" role="group" aria-label="Tema seçimi">
+            <button id="themeBeyazBtn" type="button" class="theme-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+              </svg>
+              <span>Beyaz</span>
+            </button>
+            <button id="themeSiyahBtn" type="button" class="theme-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="12" cy="12" r="8"></circle>
+              </svg>
+              <span>Siyah</span>
+            </button>
+          </div>
+
+          <button id="exportJsonBtn" type="button" class="btn-secondary inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium" title="JSON Dışa Aktar">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span class="hidden sm:inline">Dışa Aktar</span>
+          </button>
+
+          <label for="importJsonInput" class="btn-secondary inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium cursor-pointer" title="JSON İçe Aktar">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <span class="hidden sm:inline">İçe Aktar</span>
+          </label>
+          <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
+
+          <button id="addItemBtn" type="button" class="btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Yeni Ekle</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Ana İçerik -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 pb-14">
+
+    <!-- Özet İstatistik Çubuğu -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" aria-label="Koleksiyon özeti">
+      <div class="surface-static rounded-2xl p-4">
+        <span class="text-xs font-medium" style="color: var(--text-secondary);">Toplam Eser</span>
+        <p id="statTotal" class="text-2xl font-bold mt-1.5 tracking-tight">0</p>
+        <p class="text-[11px] mt-1" style="color: var(--text-muted);">Kayıtlı çizgi roman &amp; manga</p>
+      </div>
+
+      <div class="surface-static rounded-2xl p-4">
+        <span class="text-xs font-medium" style="color: var(--text-secondary);">Toplam Harcama</span>
+        <p id="statSpent" class="text-2xl font-bold mt-1.5 tracking-tight">₺0</p>
+        <p class="text-[11px] mt-1" style="color: var(--text-muted);">Alış fiyatı toplamı</p>
+      </div>
+
+      <div class="surface-static rounded-2xl p-4">
+        <span class="text-xs font-medium" style="color: var(--text-secondary);">Tahmini Değer</span>
+        <p id="statValue" class="text-2xl font-bold mt-1.5 tracking-tight">₺0</p>
+        <p class="text-[11px] mt-1" style="color: var(--text-muted);">Güncel piyasa toplamı</p>
+      </div>
+
+      <div class="surface-static rounded-2xl p-4">
+        <span class="text-xs font-medium" style="color: var(--text-secondary);">Kâr / Zarar</span>
+        <p id="statProfit" class="text-2xl font-bold mt-1.5 tracking-tight">₺0</p>
+        <p id="statProfitSub" class="text-[11px] mt-1" style="color: var(--text-muted);">Alış - değer farkı</p>
+      </div>
+    </section>
+
+    <!-- Arama, Filtreler ve Sıralama -->
+    <section class="surface-static rounded-2xl p-4 space-y-3" aria-label="Arama ve filtreler">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+        <div class="sm:col-span-2 lg:col-span-4 relative">
+          <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--text-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="searchInput" type="text" placeholder="Başlık, seri, yayınevi veya kusur notu ara..." class="input-field w-full pl-10 pr-4 py-2.5 rounded-xl text-sm" />
+        </div>
+
+        <div class="lg:col-span-2">
+          <select id="categoryFilter" class="input-field w-full px-3 py-2.5 rounded-xl text-sm">
+            <option value="Tümü">Tüm Kategoriler</option>
+            <option value="Çizgi Roman">Çizgi Roman</option>
+            <option value="Manga">Manga</option>
+            <option value="Grafik Roman">Grafik Roman</option>
+          </select>
+        </div>
+
+        <div class="lg:col-span-2">
+          <select id="publisherFilter" class="input-field w-full px-3 py-2.5 rounded-xl text-sm">
+            <option value="Tümü">Tüm Yayınevleri</option>
+          </select>
+        </div>
+
+        <div class="lg:col-span-2">
+          <select id="statusFilter" class="input-field w-full px-3 py-2.5 rounded-xl text-sm">
+            <option value="Tümü">Tüm Durumlar</option>
+            <option value="Okundu">Okundu</option>
+            <option value="Okunuyor">Okunuyor</option>
+            <option value="Okunmadı">Okunmadı</option>
+          </select>
+        </div>
+
+        <div class="lg:col-span-2">
+          <select id="sortSelect" class="input-field w-full px-3 py-2.5 rounded-xl text-sm">
+            <option value="newest">En Yeni</option>
+            <option value="rating">En Yüksek Puan</option>
+            <option value="value">En Yüksek Değer</option>
+            <option value="title">Başlık (A-Z)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Koleksiyon Kart Gridi -->
+    <section aria-label="Koleksiyon kartları">
+      <div id="collectionGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+
+      <!-- Boş Durum (İlk Açılış veya Filtre Sonucu Yok) -->
+      <div id="emptyState" class="surface-static rounded-2xl py-16 px-6 text-center">
+        <div class="w-14 h-14 rounded-2xl mx-auto mb-4 bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-500">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+        </div>
+        <h2 id="emptyTitle" class="text-lg font-bold">Henüz kayıt yok</h2>
+        <p id="emptyDesc" class="text-sm mt-1.5 max-w-md mx-auto" style="color: var(--text-secondary);">
+          Koleksiyonun şu an boş. İlk çizgi romanını veya manganı ekleyerek arşivini oluşturmaya başlayabilirsin.
+        </p>
+        <div class="mt-5 flex items-center justify-center gap-2.5 flex-wrap">
+          <button id="emptyAddBtn" type="button" class="btn-primary px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm">+ İlk Kitabı Ekle</button>
+          <button id="clearFiltersBtn" type="button" class="hidden btn-secondary px-4 py-2.5 rounded-xl text-xs font-medium">Filtreleri Temizle</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Ekle / Düzenle Modalı -->
+  <div id="itemModal" class="hidden fixed inset-0 z-50 modal-overlay flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="surface-static w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden my-auto">
+      <div class="flex items-center justify-between px-5 py-4 border-b" style="border-color: var(--border-color);">
+        <div>
+          <h2 id="modalTitle" class="text-base sm:text-lg font-bold">Yeni Eser Ekle</h2>
+          <p class="text-xs mt-0.5" style="color: var(--text-secondary);">Kapak, baskı, kondisyon ve fiyat bilgilerini kaydet.</p>
+        </div>
+        <button id="closeModalBtn" type="button" class="p-2 rounded-xl" style="color: var(--text-secondary);" aria-label="Kapat">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="itemForm" class="p-5 space-y-4 max-h-[76vh] overflow-y-auto">
+        <input type="hidden" id="fieldId" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-5">
+          <!-- Sol: Kapak Görseli -->
+          <div class="sm:col-span-4 space-y-2.5">
+            <label class="block text-xs font-semibold" style="color: var(--text-secondary);">Kapak Görseli</label>
+            <div class="cover-wrap rounded-xl border flex items-center justify-center" style="border-color: var(--border-color);">
+              <img id="coverPreview" src="" alt="Kapak önizlemesi" class="w-full h-full object-cover hidden" />
+              <div id="coverPlaceholder" class="text-center p-4">
+                <svg class="w-8 h-8 mx-auto mb-2 opacity-40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                  <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+                <span class="text-[11px]" style="color: var(--text-muted);">Kapak yok</span>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <label for="coverFileInput" class="btn-secondary flex-1 text-center px-2.5 py-2 rounded-xl text-xs font-medium cursor-pointer">Yükle</label>
+              <input id="coverFileInput" type="file" accept="image/*" class="hidden" />
+              <button id="removeCoverBtn" type="button" class="btn-secondary px-2.5 py-2 rounded-xl text-xs font-medium text-rose-500">Sil</button>
+            </div>
+          </div>
+
+          <!-- Sağ: Bilgiler -->
+          <div class="sm:col-span-8 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="sm:col-span-2">
+                <label for="fieldTitle" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Başlık *</label>
+                <input id="fieldTitle" type="text" required placeholder="Örn: Batman: Öldüren Şaka" class="input-field w-full px-3.5 py-2 rounded-xl text-sm" />
+              </div>
+
+              <div>
+                <label for="fieldSeries" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Seri / Cilt</label>
+                <input id="fieldSeries" type="text" placeholder="Örn: Berserk Cilt 1" class="input-field w-full px-3.5 py-2 rounded-xl text-sm" />
+              </div>
+
+              <div>
+                <label for="fieldPublisher" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Yayınevi *</label>
+                <input id="fieldPublisher" type="text" required list="publisherSuggestions" placeholder="Marmara Çizgi, JBC..." class="input-field w-full px-3.5 py-2 rounded-xl text-sm" />
+                <datalist id="publisherSuggestions">
+                  <option value="Marmara Çizgi"></option>
+                  <option value="Gerekli Şeyler"></option>
+                  <option value="JBC Yayıncılık"></option>
+                  <option value="Athica"></option>
+                  <option value="İthaki Yayınları"></option>
+                  <option value="Arkabahçe"></option>
+                  <option value="Presstij"></option>
+                </datalist>
+              </div>
+
+              <div>
+                <label for="fieldCategory" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Kategori</label>
+                <select id="fieldCategory" class="input-field w-full px-3 py-2 rounded-xl text-sm">
+                  <option value="Çizgi Roman">Çizgi Roman</option>
+                  <option value="Manga">Manga</option>
+                  <option value="Grafik Roman">Grafik Roman</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="fieldStatus" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Okuma Durumu</label>
+                <select id="fieldStatus" class="input-field w-full px-3 py-2 rounded-xl text-sm">
+                  <option value="Okundu">Okundu</option>
+                  <option value="Okunuyor">Okunuyor</option>
+                  <option value="Okunmadı">Okunmadı</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="fieldRating" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Puan (1-10)</label>
+                <input id="fieldRating" type="number" min="1" max="10" step="0.5" placeholder="8.5" class="input-field w-full px-3.5 py-2 rounded-xl text-sm" />
+              </div>
+
+              <div>
+                <label for="fieldConditionGrade" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Kondisyon Derecesi</label>
+                <select id="fieldConditionGrade" class="input-field w-full px-3 py-2 rounded-xl text-sm">
+                  <option value="">Seçilmedi</option>
+                  <option value="NM">NM (Kusursuza Yakın)</option>
+                  <option value="VF">VF (Çok İyi)</option>
+                  <option value="FN">FN (İyi)</option>
+                  <option value="VG">VG (Orta)</option>
+                  <option value="G">G (Yıpranmış)</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="fieldPurchasePrice" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Alış Fiyatı (₺)</label>
+                <input id="fieldPurchasePrice" type="number" min="0" step="1" placeholder="150" class="input-field w-full px-3.5 py-2 rounded-xl text-sm" />
+              </div>
+
+              <div>
+                <label for="fieldEstimatedValue" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Tahmini Değer (₺)</label>
+                <input id="fieldEstimatedValue" type="number" min="0" step="1" placeholder="350" class="input-field w-full px-3.5 py-2 rounded-xl text-sm" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div>
+            <label for="fieldEdition" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Baskı Bilgisi</label>
+            <input id="fieldEdition" type="text" placeholder="Örn: 1. Baskı, Varyant, 3000 adet" class="input-field w-full px-3.5 py-2 rounded-xl text-sm" />
+          </div>
+          <div>
+            <label for="fieldConditionNotes" class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);">Kondisyon Notları</label>
+            <input id="fieldConditionNotes" type="text" placeholder="Örn: köşe ezilmesi, sararma, okuma izi" class="input-field w-full px-3.5 py-2 rounded-xl text-sm" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t" style="border-color: var(--border-color);">
+          <button id="deleteItemBtn" type="button" class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 text-rose-500 border border-rose-500/25 hover:bg-rose-500/25 transition-colors">Eseri Sil</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button id="cancelModalBtn" type="button" class="btn-secondary px-4 py-2 rounded-xl text-xs font-medium">Vazgeç</button>
+            <button type="submit" class="btn-primary px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold">Kaydet</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bildirim Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 surface-static px-4 py-3 rounded-xl shadow-xl text-xs font-medium flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+    <span id="toastMessage"></span>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'cizgiraf_collection_v1';
+      const THEME_KEY = 'cizgiraf_theme_v1';
+
+      // Dinamik Web App Manifest (Blob URI) — Tek dosyalı tam PWA desteği
+      function setupManifest() {
+        const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23000000'/%3E%3Cpath d='M132 136a28 28 0 0 1 28-28h192a28 28 0 0 1 28 28v240a28 28 0 0 1-28 28H160a28 28 0 0 1-28-28V136z' fill='%23111827' stroke='%23818cf8' stroke-width='20'/%3E%3Cpath d='M188 184h136M188 244h104M188 304h72' stroke='%23ffffff' stroke-width='24' stroke-linecap='round'/%3E%3C/svg%3E";
+        const manifest = {
+          name: 'Çizgi Raf',
+          short_name: 'Çizgi Raf',
+          description: 'Türkçe Çizgi Roman & Manga Arşivi',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#000000',
+          theme_color: '#000000',
+          icons: [
+            { src: iconSvg, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: iconSvg, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.getElementById('manifestLink');
+        if (link) link.href = URL.createObjectURL(blob);
+      }
+
+      let items = [];
+      let pendingCoverBase64 = '';
+      let toastTimer = null;
+
+      const el = {
+        html: document.documentElement,
+        themeColorMeta: document.getElementById('themeColorMeta'),
+        themeBeyazBtn: document.getElementById('themeBeyazBtn'),
+        themeSiyahBtn: document.getElementById('themeSiyahBtn'),
+        exportJsonBtn: document.getElementById('exportJsonBtn'),
+        importJsonInput: document.getElementById('importJsonInput'),
+        addItemBtn: document.getElementById('addItemBtn'),
+        emptyAddBtn: document.getElementById('emptyAddBtn'),
+        clearFiltersBtn: document.getElementById('clearFiltersBtn'),
+        searchInput: document.getElementById('searchInput'),
+        categoryFilter: document.getElementById('categoryFilter'),
+        publisherFilter: document.getElementById('publisherFilter'),
+        statusFilter: document.getElementById('statusFilter'),
+        sortSelect: document.getElementById('sortSelect'),
+        collectionGrid: document.getElementById('collectionGrid'),
+        emptyState: document.getElementById('emptyState'),
+        emptyTitle: document.getElementById('emptyTitle'),
+        emptyDesc: document.getElementById('emptyDesc'),
+        statTotal: document.getElementById('statTotal'),
+        statSpent: document.getElementById('statSpent'),
+        statValue: document.getElementById('statValue'),
+        statProfit: document.getElementById('statProfit'),
+        statProfitSub: document.getElementById('statProfitSub'),
+        itemModal: document.getElementById('itemModal'),
+        modalTitle: document.getElementById('modalTitle'),
+        closeModalBtn: document.getElementById('closeModalBtn'),
+        cancelModalBtn: document.getElementById('cancelModalBtn'),
+        deleteItemBtn: document.getElementById('deleteItemBtn'),
+        itemForm: document.getElementById('itemForm'),
+        fieldId: document.getElementById('fieldId'),
+        fieldTitle: document.getElementById('fieldTitle'),
+        fieldSeries: document.getElementById('fieldSeries'),
+        fieldPublisher: document.getElementById('fieldPublisher'),
+        fieldCategory: document.getElementById('fieldCategory'),
+        fieldStatus: document.getElementById('fieldStatus'),
+        fieldRating: document.getElementById('fieldRating'),
+        fieldConditionGrade: document.getElementById('fieldConditionGrade'),
+        fieldPurchasePrice: document.getElementById('fieldPurchasePrice'),
+        fieldEstimatedValue: document.getElementById('fieldEstimatedValue'),
+        fieldEdition: document.getElementById('fieldEdition'),
+        fieldConditionNotes: document.getElementById('fieldConditionNotes'),
+        coverFileInput: document.getElementById('coverFileInput'),
+        coverPreview: document.getElementById('coverPreview'),
+        coverPlaceholder: document.getElementById('coverPlaceholder'),
+        removeCoverBtn: document.getElementById('removeCoverBtn'),
+        toast: document.getElementById('toast'),
+        toastMessage: document.getElementById('toastMessage')
+      };
+
+      function showToast(msg) {
+        el.toastMessage.textContent = msg;
+        el.toast.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.add('hidden'), 2500);
+      }
+
+      // Tema: Sadece Beyaz (#ffffff) ve Siyah (#000000)
+      function applyTheme(theme) {
+        const valid = theme === 'siyah' ? 'siyah' : 'beyaz';
+        el.html.setAttribute('data-theme', valid);
+        localStorage.setItem(THEME_KEY, valid);
+        el.themeBeyazBtn.classList.toggle('active', valid === 'beyaz');
+        el.themeSiyahBtn.classList.toggle('active', valid === 'siyah');
+        if (el.themeColorMeta) {
+          el.themeColorMeta.setAttribute('content', valid === 'siyah' ? '#000000' : '#ffffff');
+        }
+      }
+
+      // Verileri yükle — Başlangıç tamamen BOŞ
+      function loadItems() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            items = [];
+            return;
+          }
+          const parsed = JSON.parse(raw);
+          items = Array.isArray(parsed) ? parsed : [];
+        } catch {
+          items = [];
+        }
+      }
+
+      function saveItems() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        } catch {
+          showToast('Depolama dolu olabilir; daha küçük bir kapak görseli deneyin.');
+        }
+      }
+
+      function formatTL(val) {
+        const num = Number(val) || 0;
+        return '₺' + num.toLocaleString('tr-TR', { maximumFractionDigits: 0 });
+      }
+
+      function esc(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function renderStats() {
+        const total = items.length;
+        const spent = items.reduce((sum, i) => sum + (Number(i.purchasePrice) || 0), 0);
+        const value = items.reduce((sum, i) => sum + (Number(i.estimatedValue) || 0), 0);
+        const profit = value - spent;
+
+        el.statTotal.textContent = total;
+        el.statSpent.textContent = formatTL(spent);
+        el.statValue.textContent = formatTL(value);
+        el.statProfit.textContent = (profit > 0 ? '+' : '') + formatTL(profit);
+        el.statProfit.className = 'text-2xl font-bold mt-1.5 tracking-tight ' +
+          (profit > 0 ? 'text-emerald-500' : profit < 0 ? 'text-rose-500' : '');
+        el.statProfitSub.textContent = spent > 0
+          ? `%${Math.round((profit / spent) * 100)} değişim`
+          : 'Alış - değer farkı';
+      }
+
+      function renderPublisherOptions() {
+        const current = el.publisherFilter.value;
+        const pubs = [...new Set(items.map(i => (i.publisher || '').trim()).filter(Boolean))]
+          .sort((a, b) => a.localeCompare(b, 'tr'));
+        el.publisherFilter.innerHTML = `<option value="Tümü">Tüm Yayınevleri</option>` +
+          pubs.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
+        if (pubs.includes(current)) el.publisherFilter.value = current;
+      }
+
+      function renderGrid() {
+        const q = el.searchInput.value.trim().toLocaleLowerCase('tr');
+        const cat = el.categoryFilter.value;
+        const pub = el.publisherFilter.value;
+        const status = el.statusFilter.value;
+        const sort = el.sortSelect.value;
+
+        const filtered = items.filter(item => {
+          if (cat !== 'Tümü' && item.category !== cat) return false;
+          if (pub !== 'Tümü' && item.publisher !== pub) return false;
+          if (status !== 'Tümü' && item.status !== status) return false;
+          if (q) {
+            const hay = `${item.title} ${item.series || ''} ${item.publisher} ${item.edition || ''} ${item.conditionNotes || ''}`.toLocaleLowerCase('tr');
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        filtered.sort((a, b) => {
+          if (sort === 'rating') return (Number(b.rating) || 0) - (Number(a.rating) || 0);
+          if (sort === 'value') return (Number(b.estimatedValue) || 0) - (Number(a.estimatedValue) || 0);
+          if (sort === 'title') return (a.title || '').localeCompare(b.title || '', 'tr');
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+
+        if (items.length === 0) {
+          el.collectionGrid.innerHTML = '';
+          el.emptyTitle.textContent = 'Henüz kayıt yok';
+          el.emptyDesc.textContent = 'Koleksiyonun şu an boş. İlk çizgi romanını veya manganı ekleyerek arşivini oluşturmaya başlayabilirsin.';
+          el.emptyAddBtn.classList.remove('hidden');
+          el.clearFiltersBtn.classList.add('hidden');
+          el.emptyState.classList.remove('hidden');
+          return;
+        }
+
+        if (filtered.length === 0) {
+          el.collectionGrid.innerHTML = '';
+          el.emptyTitle.textContent = 'Sonuç bulunamadı';
+          el.emptyDesc.textContent = 'Arama veya filtre kriterlerine uyan eser yok.';
+          el.emptyAddBtn.classList.add('hidden');
+          el.clearFiltersBtn.classList.remove('hidden');
+          el.emptyState.classList.remove('hidden');
+          return;
+        }
+
+        el.emptyState.classList.add('hidden');
+        el.collectionGrid.innerHTML = filtered.map(item => {
+          const statusClass = item.status === 'Okundu'
+            ? 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30'
+            : item.status === 'Okunuyor'
+              ? 'bg-amber-500/15 text-amber-500 border-amber-500/30'
+              : 'badge-muted';
+
+          const coverHtml = item.cover
+            ? `<img src="${item.cover}" alt="${esc(item.title)}" class="cover-img w-full h-full object-cover" />`
+            : `<div class="cover-img w-full h-full bg-gradient-to-br from-slate-800 via-zinc-900 to-indigo-950 p-5 flex flex-col justify-between text-white">
+                <span class="text-[10px] uppercase tracking-widest opacity-60">${esc(item.publisher)}</span>
+                <p class="text-lg font-extrabold leading-snug line-clamp-3">${esc(item.title)}</p>
+                <span class="text-[10px] opacity-60">${esc(item.category)}</span>
+              </div>`;
+
+          const ratingBadge = (item.rating !== null && item.rating !== '' && !isNaN(Number(item.rating)))
+            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-black/70 text-amber-300 border border-white/10">★ ${Number(item.rating)}</span>`
+            : '';
+
+          return `
+            <article class="surface-card interactive rounded-2xl overflow-hidden flex flex-col cursor-pointer" data-edit-id="${esc(item.id)}">
+              <div class="cover-wrap">
+                ${coverHtml}
+                <div class="absolute inset-x-0 top-0 p-2.5 flex items-start justify-between gap-2 bg-gradient-to-b from-black/60 to-transparent">
+                  ${item.conditionGrade ? `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-black/70 text-white border border-white/15">${esc(item.conditionGrade)}</span>` : '<span></span>'}
+                  ${ratingBadge}
+                </div>
+              </div>
+              <div class="p-3.5 flex-1 flex flex-col">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <h3 class="text-sm font-bold leading-snug line-clamp-1">${esc(item.title)}</h3>
+                    <p class="text-xs mt-0.5 truncate" style="color: var(--text-secondary);">${esc(item.publisher)}${item.series ? ' • ' + esc(item.series) : ''}</p>
+                  </div>
+                </div>
+                <div class="mt-2.5 flex items-center gap-1.5 flex-wrap">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-semibold border ${statusClass}">${esc(item.status)}</span>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-medium badge-muted">${esc(item.category)}</span>
+                </div>
+                <div class="mt-auto pt-3 flex items-end justify-between border-t" style="border-color: var(--border-color);">
+                  <div>
+                    <span class="block text-[10px]" style="color: var(--text-muted);">Alış</span>
+                    <span class="text-xs font-semibold" style="color: var(--text-secondary);">${formatTL(item.purchasePrice)}</span>
+                  </div>
+                  <div class="text-right">
+                    <span class="block text-[10px]" style="color: var(--text-muted);">Değer</span>
+                    <span class="text-sm font-bold">${formatTL(item.estimatedValue)}</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function refreshAll() {
+        renderStats();
+        renderPublisherOptions();
+        renderGrid();
+      }
+
+      function setCoverPreview(base64) {
+        pendingCoverBase64 = base64 || '';
+        if (pendingCoverBase64) {
+          el.coverPreview.src = pendingCoverBase64;
+          el.coverPreview.classList.remove('hidden');
+          el.coverPlaceholder.classList.add('hidden');
+        } else {
+          el.coverPreview.src = '';
+          el.coverPreview.classList.add('hidden');
+          el.coverPlaceholder.classList.remove('hidden');
+        }
+      }
+
+      function openModal(item = null) {
+        el.itemForm.reset();
+        el.coverFileInput.value = '';
+        if (item) {
+          el.modalTitle.textContent = 'Eseri Düzenle';
+          el.fieldId.value = item.id;
+          el.fieldTitle.value = item.title || '';
+          el.fieldSeries.value = item.series || '';
+          el.fieldPublisher.value = item.publisher || '';
+          el.fieldCategory.value = item.category || 'Çizgi Roman';
+          el.fieldStatus.value = item.status || 'Okunmadı';
+          el.fieldRating.value = item.rating ?? '';
+          el.fieldConditionGrade.value = item.conditionGrade || '';
+          el.fieldPurchasePrice.value = item.purchasePrice ?? '';
+          el.fieldEstimatedValue.value = item.estimatedValue ?? '';
+          el.fieldEdition.value = item.edition || '';
+          el.fieldConditionNotes.value = item.conditionNotes || '';
+          setCoverPreview(item.cover || '');
+          el.deleteItemBtn.classList.remove('hidden');
+        } else {
+          el.modalTitle.textContent = 'Yeni Eser Ekle';
+          el.fieldId.value = '';
+          setCoverPreview('');
+          el.deleteItemBtn.classList.add('hidden');
+        }
+        el.itemModal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeModal() {
+        el.itemModal.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+
+      // Event Listeners
+      el.themeBeyazBtn.addEventListener('click', () => applyTheme('beyaz'));
+      el.themeSiyahBtn.addEventListener('click', () => applyTheme('siyah'));
+      el.addItemBtn.addEventListener('click', () => openModal(null));
+      el.emptyAddBtn.addEventListener('click', () => openModal(null));
+      el.closeModalBtn.addEventListener('click', closeModal);
+      el.cancelModalBtn.addEventListener('click', closeModal);
+      el.itemModal.addEventListener('click', (e) => { if (e.target === el.itemModal) closeModal(); });
+
+      el.collectionGrid.addEventListener('click', (e) => {
+        const card = e.target.closest('[data-edit-id]');
+        if (!card) return;
+        const found = items.find(i => i.id === card.dataset.editId);
+        if (found) openModal(found);
+      });
+
+      el.coverFileInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        if (file.size > 2.5 * 1024 * 1024) {
+          showToast('Lütfen 2.5 MB altında bir görsel seçin.');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => setCoverPreview(reader.result);
+        reader.readAsDataURL(file);
+      });
+
+      el.removeCoverBtn.addEventListener('click', () => {
+        el.coverFileInput.value = '';
+        setCoverPreview('');
+      });
+
+      el.itemForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const existingId = el.fieldId.value.trim();
+        const ratingRaw = el.fieldRating.value.trim();
+        const payload = {
+          id: existingId || 'cr-' + Date.now(),
+          title: el.fieldTitle.value.trim(),
+          series: el.fieldSeries.value.trim(),
+          publisher: el.fieldPublisher.value.trim(),
+          category: el.fieldCategory.value,
+          status: el.fieldStatus.value,
+          rating: ratingRaw === '' ? null : Number(ratingRaw),
+          conditionGrade: el.fieldConditionGrade.value,
+          purchasePrice: Number(el.fieldPurchasePrice.value) || 0,
+          estimatedValue: Number(el.fieldEstimatedValue.value) || 0,
+          edition: el.fieldEdition.value.trim(),
+          conditionNotes: el.fieldConditionNotes.value.trim(),
+          cover: pendingCoverBase64,
+          createdAt: existingId
+            ? (items.find(i => i.id === existingId)?.createdAt || Date.now())
+            : Date.now()
+        };
+
+        if (existingId) {
+          items = items.map(i => i.id === existingId ? payload : i);
+          showToast('Eser güncellendi.');
+        } else {
+          items.unshift(payload);
+          showToast('Eser rafa eklendi.');
+        }
+        saveItems();
+        refreshAll();
+        closeModal();
+      });
+
+      el.deleteItemBtn.addEventListener('click', () => {
+        const id = el.fieldId.value.trim();
+        if (!id) return;
+        items = items.filter(i => i.id !== id);
+        saveItems();
+        refreshAll();
+        closeModal();
+        showToast('Eser silindi.');
+      });
+
+      el.searchInput.addEventListener('input', renderGrid);
+      el.categoryFilter.addEventListener('change', renderGrid);
+      el.publisherFilter.addEventListener('change', renderGrid);
+      el.statusFilter.addEventListener('change', renderGrid);
+      el.sortSelect.addEventListener('change', renderGrid);
+
+      el.clearFiltersBtn.addEventListener('click', () => {
+        el.searchInput.value = '';
+        el.categoryFilter.value = 'Tümü';
+        el.publisherFilter.value = 'Tümü';
+        el.statusFilter.value = 'Tümü';
+        el.sortSelect.value = 'newest';
+        renderGrid();
+      });
+
+      el.exportJsonBtn.addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `cizgi-raf-yedek-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('JSON yedeği indirildi.');
+      });
+
+      el.importJsonInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!Array.isArray(parsed)) {
+              showToast('Geçersiz JSON dosyası.');
+              return;
+            }
+            items = parsed;
+            saveItems();
+            refreshAll();
+            showToast(`${items.length} eser içe aktarıldı.`);
+          } catch {
+            showToast('JSON dosyası okunamadı.');
+          } finally {
+            el.importJsonInput.value = '';
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // Başlat
+      setupManifest();
+      applyTheme(localStorage.getItem(THEME_KEY) || 'beyaz');
+      loadItems();
+      refreshAll();
+    })();
+  </script>
+</body>
+</html>
