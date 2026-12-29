@@ -1,0 +1,10 @@
+{
+  "name": "Çizgi Raf",
+  "short_name": "Çizgi Raf",
+  "description": "Çizgi roman ve manga koleksiyon, baskı, kondisyon ve değer takip uygulaması",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF"
+}
