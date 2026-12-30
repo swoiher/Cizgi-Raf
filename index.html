@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="beyaz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Çizgi Raf — Koleksiyon Takibi</title>
+
+  <meta id="themeColorMeta" name="theme-color" content="#ffffff" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Çizgi Raf" />
+
+  <link id="faviconLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23000000'/%3E%3Cpath d='M132 136a28 28 0 0 1 28-28h192a28 28 0 0 1 28 28v240a28 28 0 0 1-28H160a28 28 0 0 1-28-28V136z' fill='%23111827' stroke='%2338bdf8' stroke-width='20'/%3E%3Cpath d='M188 184h136M188 244h104M188 304h72' stroke='%23ffffff' stroke-width='24' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23000000'/%3E%3Cpath d='M132 136a28 28 0 0 1 28-28h192a28 28 0 0 1 28 28v240a28 28 0 0 1-28H160a28 28 0 0 1-28-28V136z' fill='%23111827' stroke='%2338bdf8' stroke-width='20'/%3E%3Cpath d='M188 184h136M188 244h104M188 304h72' stroke='%23ffffff' stroke-width='24' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link id="manifestLink" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%C3%87izgi%20Raf%22%2C%22short_name%22%3A%22%C3%87izgi%20Raf%22%2C%22description%22%3A%22%C3%87izgi%20roman%20ve%20manga%20koleksiyon%20takibi%22%2C%22start_url%22%3A%22.%2F%22%2C%22scope%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23ffffff%22%2C%22theme_color%22%3A%22%23ffffff%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20512%20512%27%253E%253Crect%20width%3D%27512%27%20height%3D%27512%27%20rx%3D%27112%27%20fill%3D%27%2523000000%27%2F%253E%253Cpath%20d%3D%27M132%20136a28%2028%200%200%201%2028-28h192a28%2028%200%200%201%2028%2028v240a28%2028%200%200%201-28H160a28%2028%200%200%201-28-28V136z%27%20fill%3D%27%2523111827%27%20stroke%3D%27%252338bdf8%27%20stroke-width%3D%2720%27%2F%253E%253Cpath%20d%3D%27M188%20184h136M188%20244h104M188%20304h72%27%20stroke%3D%27%2523ffffff%27%20stroke-width%3D%2724%27%20stroke-linecap%3D%27round%27%2F%253E%253C%2Fsvg%3E%22%2C%22sizes%3A%22192x192%20512x512%22%2C%22type%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%3A%22any%20maskable%22%7D%5D%7D" />
+
+  <style>
+    :root,
+    html[data-theme="beyaz"] {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-2: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #0f172a;
+      --accent-text: #ffffff;
+      --danger: #b91c1c;
+    }
+
+    html[data-theme="siyah"] {
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --surface-2: #141414;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #262626;
+      --accent: #ffffff;
+      --accent-text: #000000;
+      --danger: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 32px);
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 20px 0 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button,
+    label.btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 13px;
+      border-radius: 10px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    button.danger {
+      color: var(--danger);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    form.card {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+    }
+
+    textarea {
+      grid-column: 1 / -1;
+      min-height: 70px;
+      resize: vertical;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .toolbar input {
+      flex: 1 1 220px;
+    }
+
+    .list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .item {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .item-title {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .item-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+
+    .hidden-input {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Çizgi Raf</h1>
+        <p class="subtitle">Boş başlangıçlı kişisel çizgi roman koleksiyon arşivi</p>
+      </div>
+      <div class="actions">
+        <button type="button" id="themeBtn">Tema: Beyaz</button>
+        <button type="button" id="exportBtn">JSON Dışa Aktar</button>
+        <label class="btn" for="importInput">JSON İçe Aktar</label>
+        <input class="hidden-input" id="importInput" type="file" accept="application/json" />
+      </div>
+    </header>
+
+    <section class="stats" aria-label="Koleksiyon özeti">
+      <div class="card">
+        <div class="stat-label">Toplam Sayı</div>
+        <div class="stat-value" id="countStat">0</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Toplam Alış</div>
+        <div class="stat-value" id="paidStat">0 ₺</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Tahmini Değer</div>
+        <div class="stat-value" id="valueStat">0 ₺</div>
+      </div>
+    </section>
+
+    <form class="card" id="comicForm">
+      <input type="text" id="titleInput" placeholder="Seri / Başlık (ör. Son Ronin #1)" required />
+      <input type="text" id="publisherInput" placeholder="Yayınevi / Baskı" />
+      <input type="text" id="conditionInput" placeholder="Kondisyon (ör. Köşe ezik, VF)" />
+      <input type="number" id="paidInput" placeholder="Alış Fiyatı (₺)" min="0" step="0.01" />
+      <input type="number" id="valueInput" placeholder="Tahmini Değer (₺)" min="0" step="0.01" />
+      <textarea id="notesInput" placeholder="Notlar (baskı adedi, yırtık, sararma, kırışıklık...)"></textarea>
+      <div class="actions" style="grid-column: 1 / -1;">
+        <button type="submit" class="primary">Rafa Ekle</button>
+      </div>
+    </form>
+
+    <div class="toolbar">
+      <input type="search" id="searchInput" placeholder="Başlık, yayınevi veya notlarda ara..." />
+      <button type="button" class="danger" id="clearAllBtn">Tümünü Temizle</button>
+    </div>
+
+    <div class="list" id="comicList"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "cizgi_raf_items_v1";
+    const THEME_KEY = "cizgi_raf_theme_v1";
+
+    const state = {
+      items: loadItems(),
+      theme: loadTheme(),
+      query: ""
+    };
+
+    function loadItems() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function loadTheme() {
+      const saved = localStorage.getItem(THEME_KEY);
+      return saved === "siyah" ? "siyah" : "beyaz";
+    }
+
+    function saveItems() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items));
+    }
+
+    function applyTheme(theme) {
+      state.theme = theme === "siyah" ? "siyah" : "beyaz";
+      document.documentElement.setAttribute("data-theme", state.theme);
+      localStorage.setItem(THEME_KEY, state.theme);
+
+      const isDark = state.theme === "siyah";
+      document.getElementById("themeBtn").textContent = isDark ? "Tema: Siyah" : "Tema: Beyaz";
+      document.getElementById("themeColorMeta").setAttribute("content", isDark ? "#000000" : "#ffffff");
+    }
+
+    function formatTRY(num) {
+      return new Intl.NumberFormat("tr-TR", {
+        style: "currency",
+        currency: "TRY",
+        maximumFractionDigits: 0
+      }).format(Number(num) || 0);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function render() {
+      const q = state.query.trim().toLowerCase();
+      const filtered = state.items.filter((item) => {
+        if (!q) return true;
+        return [item.title, item.publisher, item.condition, item.notes]
+          .some((field) => String(field || "").toLowerCase().includes(q));
+      });
+
+      const totalPaid = state.items.reduce((sum, i) => sum + (Number(i.paid) || 0), 0);
+      const totalValue = state.items.reduce((sum, i) => sum + (Number(i.value) || 0), 0);
+
+      document.getElementById("countStat").textContent = String(state.items.length);
+      document.getElementById("paidStat").textContent = formatTRY(totalPaid);
+      document.getElementById("valueStat").textContent = formatTRY(totalValue);
+
+      const listEl = document.getElementById("comicList");
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="empty">Raf şu an boş. İlk sayını yukarıdaki formdan ekleyebilirsin.</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((item) => `
+        <article class="item">
+          <div>
+            <div class="item-title">${escapeHtml(item.title)}</div>
+            <div class="item-meta">
+              ${item.publisher ? `Yayınevi: ${escapeHtml(item.publisher)} • ` : ""}
+              ${item.condition ? `Kondisyon: ${escapeHtml(item.condition)} • ` : ""}
+              Alış: ${formatTRY(item.paid)} • Tahmini: ${formatTRY(item.value)}
+            </div>
+            ${item.notes ? `<div class="item-meta">${escapeHtml(item.notes)}</div>` : ""}
+          </div>
+          <button type="button" class="danger" data-delete-id="${escapeHtml(item.id)}">Sil</button>
+        </article>
+      `).join("");
+    }
+
+    document.getElementById("comicForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("titleInput").value.trim();
+      if (!title) return;
+
+      state.items.unshift({
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+        title,
+        publisher: document.getElementById("publisherInput").value.trim(),
+        condition: document.getElementById("conditionInput").value.trim(),
+        paid: Number(document.getElementById("paidInput").value) || 0,
+        value: Number(document.getElementById("valueInput").value) || 0,
+        notes: document.getElementById("notesInput").value.trim()
+      });
+
+      saveItems();
+      e.target.reset();
+      render();
+    });
+
+    document.getElementById("comicList").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-delete-id]");
+      if (!btn) return;
+      const id = btn.getAttribute("data-delete-id");
+      state.items = state.items.filter((item) => item.id !== id);
+      saveItems();
+      render();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      state.query = e.target.value;
+      render();
+    });
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      applyTheme(state.theme === "beyaz" ? "siyah" : "beyaz");
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state.items, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "cizgi-raf-yedek.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("importInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!Array.isArray(parsed)) return;
+        state.items = parsed;
+        saveItems();
+        render();
+      } finally {
+        e.target.value = "";
+      }
+    });
+
+    document.getElementById("clearAllBtn").addEventListener("click", () => {
+      if (!state.items.length) return;
+      state.items = [];
+      saveItems();
+      render();
+    });
+
+    applyTheme(state.theme);
+    render();
+  </script>
+</body>
+</html>
